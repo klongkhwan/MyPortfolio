@@ -1,5 +1,3 @@
-"use client"
-
 import { useRef, MouseEvent } from "react"
 import { cn } from "@/lib/utils"
 

@@ -1,14 +1,13 @@
-"use client"
-
 import { Mail, Linkedin, Github, Phone } from "lucide-react"
+import { social } from "@/data/social"
 
 export const Contact = () => {
     const contactInfo = [
         {
             icon: Mail,
             label: "Email",
-            value: "rotsaniyomnaja@gmail.com",
-            href: "mailto:rotsaniyomnaja@gmail.com",
+            value: social.email,
+            href: social.emailHref,
             color: "text-red-400",
             hoverBg: "hover:bg-red-400/10",
             hoverBorder: "hover:border-red-400/50"
@@ -16,8 +15,8 @@ export const Contact = () => {
         {
             icon: Linkedin,
             label: "LinkedIn",
-            value: "Khwanchai Sopa",
-            href: "https://th.linkedin.com/in/khwanchai-sopa-b96158236",
+            value: social.linkedinName,
+            href: social.linkedinHref,
             color: "text-blue-400",
             hoverBg: "hover:bg-blue-400/10",
             hoverBorder: "hover:border-blue-400/50"
@@ -25,8 +24,8 @@ export const Contact = () => {
         {
             icon: Github,
             label: "GitHub",
-            value: "klongkhwang",
-            href: "https://github.com/klongkhwan",
+            value: social.githubHandle,
+            href: social.githubHref,
             color: "text-zinc-300",
             hoverBg: "hover:bg-zinc-400/10",
             hoverBorder: "hover:border-zinc-400/50"
@@ -34,8 +33,8 @@ export const Contact = () => {
         {
             icon: Phone,
             label: "Phone",
-            value: "098-279-4554",
-            href: "tel:+66982794554",
+            value: social.phone,
+            href: social.phoneHref,
             color: "text-dev-green",
             hoverBg: "hover:bg-dev-green/10",
             hoverBorder: "hover:border-dev-green/50"

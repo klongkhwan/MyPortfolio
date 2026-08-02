@@ -1,6 +1,3 @@
-"use client"
-
-import { useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Download, Terminal, Code2 } from "lucide-react"
 import {
@@ -10,12 +7,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { HeroName } from "@/components/portfolio/HeroName"
+import { scrollToSection } from "@/lib/scroll"
 
 export const Hero = () => {
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black pt-20 px-4 sm:px-6 lg:px-8">
       {/* Background Grid & Gradient */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-[0.2]" />
+      <div className="absolute inset-0 bg-grid opacity-[0.2]" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/50 to-black pointer-events-none" />
 
       {/* Kinetic Typography Background */}
@@ -49,7 +47,7 @@ export const Hero = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <Button
-                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => scrollToSection('projects')}
                 className="bg-white text-black hover:bg-zinc-200 h-12 px-8 text-lg font-medium"
               >
                 View Works <ArrowRight className="ml-2 w-5 h-5" />

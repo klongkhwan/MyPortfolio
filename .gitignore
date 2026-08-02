@@ -13,6 +13,14 @@ dist-ssr
 *.local
 *.next/
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Claude Code local settings
+.claude/settings.local.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

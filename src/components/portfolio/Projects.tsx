@@ -1,71 +1,29 @@
-"use client"
-
 import { useState } from "react"
-import { ExternalLink, Github, Play, Eye, Code2, Calendar, Users, ChevronRight } from "lucide-react"
+import { Play, Eye, Code2, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ProjectModal } from "./ProjectModal"
 import { SpotlightCard } from "./SpotlightCard"
-
-const projectsData = [
-    {
-        title: "E-commerce Automation Suite",
-        description: "End-to-end automated testing for an e-commerce platform using Playwright and TypeScript.",
-        fullDescription: "Built a complete end-to-end testing framework for a major e-commerce platform. The framework covers critical user journeys including registration, product browsing, and checkout. Features data-driven testing and CI/CD integration.",
-        technologies: ["Playwright", "TypeScript", "CI/CD", "Docker", "GitHub Actions"],
-        duration: "6 months",
-        teamSize: "4 QA Engineers",
-        role: "Lead QA Engineer",
-        images: ["/placeholder.svg?height=400&width=600&text=E-commerce+Dashboard"],
-        demoVideo: "",
-        features: ["Cross-browser testing", "Data-driven scenarios", "Visual regression testing", "API testing integration"],
-        results: [{ metric: "Coverage", value: "95%" }, { metric: "Time Saved", value: "60%" }],
-        color: "dev-purple"
-    },
-    {
-        title: "API Testing Framework",
-        description: "REST API validation framework built with Postman and Newman.",
-        fullDescription: "Robust API testing framework including automated execution, data validation, and performance benchmarking.",
-        technologies: ["Postman", "Newman", "JavaScript", "Node.js"],
-        duration: "3 months",
-        teamSize: "2 QA Engineers",
-        role: "Senior QA Engineer",
-        images: ["/placeholder.svg?height=400&width=600&text=API+Testing"],
-        demoVideo: "",
-        features: ["REST API coverage", "Auth testing", "Schema validation", "Performance testing"],
-        results: [{ metric: "Endpoints", value: "200+" }, { metric: "Automation", value: "100%" }],
-        color: "dev-cyan"
-    },
-    {
-        title: "Mobile App Testing Framework",
-        description: "Cross-platform mobile testing with Appium and Python.",
-        fullDescription: "Comprehensive mobile testing framework supporting both iOS and Android platforms using Appium and Python with device farm integration.",
-        technologies: ["Appium", "Python", "Selenium Grid", "BrowserStack"],
-        duration: "5 months",
-        teamSize: "5 QA Engineers",
-        role: "Mobile Test Architect",
-        images: ["/placeholder.svg?height=400&width=600&text=Mobile+Testing"],
-        demoVideo: "",
-        features: ["iOS & Android support", "Device farm integration", "Parallel execution", "Gesture testing"],
-        results: [{ metric: "Devices", value: "50+" }, { metric: "Speedup", value: "70%" }],
-        color: "dev-green"
-    }
-]
+import type { Project } from "@/types/project"
+import { projects } from "@/data/projects"
 
 export const Projects = () => {
-    const [selectedProject, setSelectedProject] = useState<any>(null)
+    const [selectedProject, setSelectedProject] = useState<Project | null>(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
 
-    const openProjectModal = (project: any) => {
+    const openProjectModal = (project: Project) => {
         setSelectedProject(project)
         setIsModalOpen(true)
     }
 
+    // Every class name must appear here as a complete literal string.
+    // Tailwind scans source as plain text, so composed names like `${colors.bg}/20`
+    // are never generated and silently render as no style.
     const getColorClass = (color: string) => {
         switch (color) {
-            case "dev-purple": return { border: "hover:border-dev-purple/60", text: "text-dev-purple", bg: "bg-dev-purple", glow: "rgba(124, 58, 237, 0.3)" }
-            case "dev-cyan": return { border: "hover:border-dev-cyan/60", text: "text-dev-cyan", bg: "bg-dev-cyan", glow: "rgba(34, 211, 238, 0.3)" }
-            case "dev-green": return { border: "hover:border-dev-green/60", text: "text-dev-green", bg: "bg-dev-green", glow: "rgba(34, 197, 94, 0.3)" }
-            default: return { border: "hover:border-dev-purple/60", text: "text-dev-purple", bg: "bg-dev-purple", glow: "rgba(124, 58, 237, 0.3)" }
+            case "dev-cyan": return { border: "hover:border-dev-cyan/60", text: "text-dev-cyan", titleHover: "group-hover:text-dev-cyan", bg: "bg-dev-cyan", badgeBg: "bg-dev-cyan/20", glow: "rgba(34, 211, 238, 0.3)" }
+            case "dev-green": return { border: "hover:border-dev-green/60", text: "text-dev-green", titleHover: "group-hover:text-dev-green", bg: "bg-dev-green", badgeBg: "bg-dev-green/20", glow: "rgba(34, 197, 94, 0.3)" }
+            case "dev-purple":
+            default: return { border: "hover:border-dev-purple/60", text: "text-dev-purple", titleHover: "group-hover:text-dev-purple", bg: "bg-dev-purple", badgeBg: "bg-dev-purple/20", glow: "rgba(124, 58, 237, 0.3)" }
         }
     }
 
@@ -95,7 +53,7 @@ export const Projects = () => {
                     {/* Projects Grid */}
                     <div className="p-6">
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {projectsData.map((project, index) => {
+                            {projects.map((project, index) => {
                                 const colors = getColorClass(project.color)
                                 return (
                                     <SpotlightCard
@@ -112,6 +70,10 @@ export const Projects = () => {
                                             <img
                                                 src={project.images[0]}
                                                 alt={project.title}
+                                                width={600}
+                                                height={338}
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                                             />
                                             {/* Hover Overlay */}
@@ -133,14 +95,14 @@ export const Projects = () => {
                                                 </div>
                                             </div>
                                             {/* Project Number Badge */}
-                                            <div className={`absolute top-3 left-3 z-30 px-2 py-1 rounded-md ${colors.bg}/20 border border-current ${colors.text} text-xs font-mono`}>
+                                            <div className={`absolute top-3 left-3 z-30 px-2 py-1 rounded-md ${colors.badgeBg} border border-current ${colors.text} text-xs font-mono`}>
                                                 #{String(index + 1).padStart(2, '0')}
                                             </div>
                                         </div>
 
                                         {/* Content Section */}
                                         <div className="p-5">
-                                            <h3 className={`text-lg font-bold text-white mb-2 group-hover:${colors.text} transition-colors flex items-center`}>
+                                            <h3 className={`text-lg font-bold text-white mb-2 ${colors.titleHover} transition-colors flex items-center`}>
                                                 {project.title}
                                                 <ChevronRight className="w-4 h-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
                                             </h3>
@@ -171,7 +133,10 @@ export const Projects = () => {
                 </div>
             </div>
 
+            {/* Keyed by project so the tab/screenshot state resets between projects
+                instead of carrying over an out-of-range image index. */}
             <ProjectModal
+                key={selectedProject?.title}
                 project={selectedProject}
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}

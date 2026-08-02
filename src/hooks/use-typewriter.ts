@@ -1,6 +1,5 @@
-"use client"
-
 import { useState, useEffect } from "react"
+import { usePrefersReducedMotion } from "./use-prefers-reduced-motion"
 
 interface TypewriterOptions {
     words: string[]
@@ -18,37 +17,41 @@ export const useTypewriter = ({
     const [text, setText] = useState("")
     const [isDeleting, setIsDeleting] = useState(false)
     const [wordIndex, setWordIndex] = useState(0)
+    const prefersReducedMotion = usePrefersReducedMotion()
+
+    const currentWord = words[wordIndex % words.length]
 
     useEffect(() => {
-        const currentWord = words[wordIndex % words.length]
+        if (prefersReducedMotion) return
 
-        const tick = () => {
-            setText((prev) => {
-                if (isDeleting) {
-                    return currentWord.substring(0, prev.length - 1)
-                } else {
-                    return currentWord.substring(0, prev.length + 1)
-                }
-            })
-        }
-
+        // Every branch schedules its state change on a timer. Calling setState
+        // synchronously in the effect body would trigger a cascading re-render.
         let timer: ReturnType<typeof setTimeout>
 
         if (!isDeleting && text === currentWord) {
-            // Finished typing, pause before deleting
+            // Finished typing, hold the full word before deleting.
             timer = setTimeout(() => setIsDeleting(true), pauseTime)
         } else if (isDeleting && text === "") {
-            // Finished deleting, move to next word
-            setIsDeleting(false)
-            setWordIndex((prev) => prev + 1)
-            timer = setTimeout(tick, typingSpeed)
+            // Finished deleting, advance to the next word.
+            timer = setTimeout(() => {
+                setIsDeleting(false)
+                setWordIndex((prev) => prev + 1)
+            }, typingSpeed)
         } else {
-            // Typing or deleting
-            timer = setTimeout(tick, isDeleting ? deletingSpeed : typingSpeed)
+            timer = setTimeout(
+                () =>
+                    setText((prev) =>
+                        isDeleting
+                            ? currentWord.substring(0, prev.length - 1)
+                            : currentWord.substring(0, prev.length + 1)
+                    ),
+                isDeleting ? deletingSpeed : typingSpeed
+            )
         }
 
         return () => clearTimeout(timer)
-    }, [text, isDeleting, wordIndex, words, typingSpeed, deletingSpeed, pauseTime])
+    }, [text, isDeleting, currentWord, typingSpeed, deletingSpeed, pauseTime, prefersReducedMotion])
 
-    return text
+    // Reduced motion: show the finished word instead of animating toward it.
+    return prefersReducedMotion ? currentWord : text
 }

@@ -1,5 +1,3 @@
-"use client"
-
 import { Terminal, Cpu, Globe, Zap } from "lucide-react"
 
 export const About = () => {
@@ -53,8 +51,12 @@ export const About = () => {
 
                             <div className="absolute inset-4 overflow-hidden rounded-[1.5rem] bg-zinc-900 shadow-2xl">
                                 <img
-                                    src="/profile.jpg?height=800&width=800"
-                                    alt="Khwanchai Sopa"
+                                    src="/profile.jpg"
+                                    alt="Portrait of Khwanchai Sopa"
+                                    width={900}
+                                    height={1245}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-full h-full object-cover opacity-80 hover:opacity-100 transition-opacity duration-500 scale-105 hover:scale-110"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60" />
