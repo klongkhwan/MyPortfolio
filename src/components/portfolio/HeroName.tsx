@@ -16,17 +16,26 @@ export const HeroName = () => {
     })
 
     return (
-        <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight text-white animate-fade-in-up delay-100 min-h-[1.2em] leading-tight">
+        <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight text-white animate-fade-in-up delay-100 leading-tight">
             {/* The typewriter starts empty, which leaves the page's only h1 blank for
                 screen readers and crawlers. Keep the real name in the DOM and treat
                 the animation as a purely visual layer. */}
             <span className="sr-only">{FULL_NAME}</span>
-            <span aria-hidden="true">
-                {displayText.slice(0, GRADIENT_FROM)}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-dev-purple to-dev-cyan">
-                    {displayText.slice(GRADIENT_FROM)}
+            {/* Both layers share one grid cell. The invisible copy of the full name
+                fixes the heading's height, so the typed text wrapping onto a second
+                line (and back) no longer shifts the rest of the hero every cycle. */}
+            <span aria-hidden="true" className="grid">
+                <span className="invisible col-start-1 row-start-1">
+                    {FULL_NAME}
+                    <span className="ml-1">|</span>
                 </span>
-                <span className="animate-blink ml-1 text-dev-cyan">|</span>
+                <span className="col-start-1 row-start-1">
+                    {displayText.slice(0, GRADIENT_FROM)}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-dev-purple to-dev-cyan">
+                        {displayText.slice(GRADIENT_FROM)}
+                    </span>
+                    <span className="animate-blink ml-1 text-dev-cyan">|</span>
+                </span>
             </span>
         </h1>
     )

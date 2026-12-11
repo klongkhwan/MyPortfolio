@@ -9,16 +9,20 @@ import { Footer } from "@/components/portfolio/Footer"
 
 function App() {
   return (
-    <main className="min-h-screen bg-black text-white selection:bg-dev-purple selection:text-white">
+    // Navbar and Footer sit outside <main> so the nav, main and contentinfo
+    // landmarks are siblings, as screen-reader landmark navigation expects.
+    <div className="min-h-screen bg-black text-white selection:bg-dev-purple selection:text-white">
       <Navbar />
-      <Hero />
-      <About />
-      <Experience />
-      <Skills />
-      <Projects />
-      <Contact />
+      <main>
+        <Hero />
+        <About />
+        <Experience />
+        <Skills />
+        <Projects />
+        <Contact />
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }
 

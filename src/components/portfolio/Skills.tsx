@@ -40,7 +40,7 @@ export const Skills = () => {
                                             <div className="relative">
                                                 <img
                                                     src={tool.icon}
-                                                    alt={tool.name}
+                                                    alt=""
                                                     width={48}
                                                     height={48}
                                                     loading="lazy"
@@ -66,29 +66,30 @@ export const Skills = () => {
                                     </SpotlightCard>
                                 ))}
                             </div>
+                        </div>
 
-                            {/* Dev Tools Sub-section */}
-                            <div className="border-t border-zinc-800 px-6 py-4">
-                                <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-                                    {devTools.map((tool) => (
-                                        <div
-                                            key={tool.name}
-                                            className="group flex flex-col items-center p-3 rounded-lg bg-zinc-900/40 border border-zinc-800/50
-                                                hover:border-dev-cyan/50 hover:bg-zinc-800/40 transition-all duration-300"
-                                        >
-                                            <img
-                                                src={tool.icon}
-                                                alt={tool.name}
-                                                width={28}
-                                                height={28}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className="w-7 h-7 mb-2 group-hover:scale-110 transition-transform"
-                                            />
-                                            <span className="text-xs text-zinc-500 group-hover:text-zinc-300 text-center">{tool.name}</span>
-                                        </div>
-                                    ))}
-                                </div>
+                        {/* Dev Tools Sub-section: a sibling of the padded grid (like the
+                            Soft Skills strip below) so its divider spans the full panel. */}
+                        <div className="border-t border-zinc-800 px-6 py-4">
+                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                                {devTools.map((tool) => (
+                                    <div
+                                        key={tool.name}
+                                        className="group flex flex-col items-center p-3 rounded-lg bg-zinc-900/40 border border-zinc-800/50
+                                            hover:border-dev-cyan/50 hover:bg-zinc-800/40 transition-all duration-300"
+                                    >
+                                        <img
+                                            src={tool.icon}
+                                            alt=""
+                                            width={28}
+                                            height={28}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-7 h-7 mb-2 group-hover:scale-110 transition-transform"
+                                        />
+                                        <span className="text-xs text-zinc-500 group-hover:text-zinc-300 text-center">{tool.name}</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </div>

@@ -1,30 +1,50 @@
-import { useState } from "react"
+import { lazy, Suspense, useRef, useState } from "react"
 import { Play, Eye, Code2, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ProjectModal } from "./ProjectModal"
 import { SpotlightCard } from "./SpotlightCard"
 import type { Project } from "@/types/project"
+import type { ProjectModalTab } from "./ProjectModal"
 import { projects } from "@/data/projects"
 
+// The modal (and the Radix Dialog code it pulls in) is only needed after a
+// click, so it is split out of the initial bundle. Hovering or focusing a card
+// starts the download early so the first open does not wait on the network.
+const loadProjectModal = () => import("./ProjectModal")
+const ProjectModal = lazy(() => loadProjectModal().then((m) => ({ default: m.ProjectModal })))
+
+// Every class name must appear here as a complete literal string.
+// Tailwind scans source as plain text, so composed names like `${colors.bg}/20`
+// are never generated and silently render as no style.
+// Hoisted to module scope: the values are static, so there is no reason to
+// rebuild them on every render.
+const COLOR_CLASSES = {
+    "dev-cyan": { border: "hover:border-dev-cyan/60", text: "text-dev-cyan", titleHover: "group-hover:text-dev-cyan", bg: "bg-dev-cyan", badgeBg: "bg-dev-cyan/20", glow: "rgba(34, 211, 238, 0.3)" },
+    "dev-green": { border: "hover:border-dev-green/60", text: "text-dev-green", titleHover: "group-hover:text-dev-green", bg: "bg-dev-green", badgeBg: "bg-dev-green/20", glow: "rgba(34, 197, 94, 0.3)" },
+    "dev-purple": { border: "hover:border-dev-purple/60", text: "text-dev-purple", titleHover: "group-hover:text-dev-purple", bg: "bg-dev-purple", badgeBg: "bg-dev-purple/20", glow: "rgba(124, 58, 237, 0.3)" },
+} as const
+
+const getColorClass = (color: string) =>
+    COLOR_CLASSES[color as keyof typeof COLOR_CLASSES] ?? COLOR_CLASSES["dev-purple"]
+
+interface ModalState {
+    project: Project
+    tab: ProjectModalTab
+    /** Bumped on every open so the modal remounts with fresh tab/screenshot state. */
+    openId: number
+}
+
 export const Projects = () => {
-    const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+    const [modal, setModal] = useState<ModalState | null>(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    // Radix only restores focus to a <DialogTrigger>, and this modal is opened
+    // from the cards instead, so without this keyboard focus fell back to <body>
+    // on close and the user lost their place on the page.
+    const returnFocusRef = useRef<HTMLElement | null>(null)
 
-    const openProjectModal = (project: Project) => {
-        setSelectedProject(project)
+    const openProjectModal = (project: Project, tab: ProjectModalTab = "images") => {
+        returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        setModal((prev) => ({ project, tab, openId: (prev?.openId ?? 0) + 1 }))
         setIsModalOpen(true)
-    }
-
-    // Every class name must appear here as a complete literal string.
-    // Tailwind scans source as plain text, so composed names like `${colors.bg}/20`
-    // are never generated and silently render as no style.
-    const getColorClass = (color: string) => {
-        switch (color) {
-            case "dev-cyan": return { border: "hover:border-dev-cyan/60", text: "text-dev-cyan", titleHover: "group-hover:text-dev-cyan", bg: "bg-dev-cyan", badgeBg: "bg-dev-cyan/20", glow: "rgba(34, 211, 238, 0.3)" }
-            case "dev-green": return { border: "hover:border-dev-green/60", text: "text-dev-green", titleHover: "group-hover:text-dev-green", bg: "bg-dev-green", badgeBg: "bg-dev-green/20", glow: "rgba(34, 197, 94, 0.3)" }
-            case "dev-purple":
-            default: return { border: "hover:border-dev-purple/60", text: "text-dev-purple", titleHover: "group-hover:text-dev-purple", bg: "bg-dev-purple", badgeBg: "bg-dev-purple/20", glow: "rgba(124, 58, 237, 0.3)" }
-        }
     }
 
     return (
@@ -57,12 +77,14 @@ export const Projects = () => {
                                 const colors = getColorClass(project.color)
                                 return (
                                     <SpotlightCard
-                                        key={index}
+                                        key={project.title}
                                         className={`group relative bg-zinc-900/60 border border-zinc-800 rounded-xl overflow-hidden 
                                             ${colors.border} hover:bg-zinc-800/60
                                             transition-all duration-300 cursor-pointer`}
                                         spotlightColor={colors.glow}
                                         onClick={() => openProjectModal(project)}
+                                        onPointerEnter={loadProjectModal}
+                                        onFocus={loadProjectModal}
                                     >
                                         {/* Image Section */}
                                         <div className="relative aspect-video overflow-hidden">
@@ -76,18 +98,34 @@ export const Projects = () => {
                                                 decoding="async"
                                                 className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                                             />
-                                            {/* Hover Overlay */}
-                                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity z-20 flex items-center justify-center">
+                                            {/* Hover Overlay. Also revealed while a button inside has
+                                                keyboard focus, so keyboard users can see what they tab onto. */}
+                                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 transition-opacity z-20 flex items-center justify-center">
                                                 <div className="flex gap-3">
+                                                    {/* No handler of its own: the click bubbles to the card. */}
                                                     <Button
+                                                        type="button"
                                                         size="sm"
+                                                        aria-label={`View details: ${project.title}`}
                                                         className={`${colors.bg} hover:opacity-90 text-white`}
                                                     >
                                                         <Eye className="w-4 h-4 mr-2" />
                                                         View Details
                                                     </Button>
                                                     {project.demoVideo && (
-                                                        <Button size="sm" variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            aria-label={`Watch demo: ${project.title}`}
+                                                            className="border-white/20 text-white hover:bg-white/10"
+                                                            onClick={(e) => {
+                                                                // Open straight onto the demo tab instead of
+                                                                // letting the card open the screenshots.
+                                                                e.stopPropagation()
+                                                                openProjectModal(project, "demo")
+                                                            }}
+                                                        >
                                                             <Play className="w-4 h-4 mr-2" />
                                                             Demo
                                                         </Button>
@@ -133,14 +171,24 @@ export const Projects = () => {
                 </div>
             </div>
 
-            {/* Keyed by project so the tab/screenshot state resets between projects
-                instead of carrying over an out-of-range image index. */}
-            <ProjectModal
-                key={selectedProject?.title}
-                project={selectedProject}
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-            />
+            {/* Mounted only once a project has been opened. It stays mounted after
+                closing so the close animation can play; openId remounts it on the
+                next open so tab/screenshot state never carries over. */}
+            {modal && (
+                <Suspense fallback={null}>
+                    <ProjectModal
+                        key={modal.openId}
+                        project={modal.project}
+                        initialTab={modal.tab}
+                        isOpen={isModalOpen}
+                        onClose={() => setIsModalOpen(false)}
+                        onCloseAutoFocus={(event) => {
+                            event.preventDefault()
+                            returnFocusRef.current?.focus()
+                        }}
+                    />
+                </Suspense>
+            )}
         </section>
     )
 }

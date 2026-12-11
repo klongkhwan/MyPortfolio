@@ -13,7 +13,7 @@ export const About = () => {
                             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6 flex items-center justify-center md:justify-start">
                                 <span className="text-dev-green mr-2">./</span>About Me
                             </h2>
-                            <div className="prose prose-invert prose-lg text-zinc-400 max-w-none space-y-4">
+                            <div className="text-zinc-400 space-y-4">
                                 <p>
                                     I am a <span className="text-white font-semibold">QA Tester</span> with hands-on experience in manual testing, automation, API testing, and SQL. I focus on spotting risk early, improving test coverage, and helping teams ship more reliably.
                                 </p>

@@ -62,16 +62,20 @@ export const Hero = () => {
                     Download CV <Download className="ml-2 w-5 h-5" />
                   </Button>
                 </DropdownMenuTrigger>
+                {/* asChild makes the <a> itself the menu item. With the link nested
+                    inside the item, Enter/Space only closed the menu (Radix fires
+                    onSelect, not a click on the child) and clicks on the item's
+                    padding missed the link. */}
                 <DropdownMenuContent className="bg-zinc-900 border-zinc-800 text-zinc-300">
-                  <DropdownMenuItem className="hover:bg-zinc-800 hover:text-white cursor-pointer group">
-                    <a href="/pdf/Khwanchai_Resume_SoftwareTester.pdf" target="_blank" rel="noopener noreferrer" className="flex items-center w-full">
-                      <Terminal className="mr-2 h-4 w-4 text-dev-green group-hover:text-dev-green" />
+                  <DropdownMenuItem asChild className="hover:bg-zinc-800 hover:text-white focus:bg-zinc-800 focus:text-white cursor-pointer">
+                    <a href="/pdf/Khwanchai_Resume_SoftwareTester.pdf" target="_blank" rel="noopener noreferrer">
+                      <Terminal className="text-dev-green" />
                       Software Tester CV
                     </a>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-zinc-800 hover:text-white cursor-pointer group">
-                    <a href="/pdf/Khwanchai_Resume_Developer.pdf" target="_blank" rel="noopener noreferrer" className="flex items-center w-full">
-                      <Code2 className="mr-2 h-4 w-4 text-dev-purple group-hover:text-dev-purple" />
+                  <DropdownMenuItem asChild className="hover:bg-zinc-800 hover:text-white focus:bg-zinc-800 focus:text-white cursor-pointer">
+                    <a href="/pdf/Khwanchai_Resume_Developer.pdf" target="_blank" rel="noopener noreferrer">
+                      <Code2 className="text-dev-purple" />
                       Developer CV
                     </a>
                   </DropdownMenuItem>

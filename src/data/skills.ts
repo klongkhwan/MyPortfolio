@@ -36,7 +36,9 @@ export const testingTools: TestingTool[] = [
 ]
 
 export const devTools: DevTool[] = [
-    { name: "Antigravity", icon: "/icons/icon_antigravity.svg" },
+    // 112px WebP (~3 KB) rasterised from icon_antigravity.svg, which embeds
+    // ~2.4 MB of base64 PNGs and was by far the heaviest request on the page.
+    { name: "Antigravity", icon: "/icons/icon-antigravity.webp" },
     { name: "VS Code", icon: "/icons/icon-vscode.svg" },
     { name: "Bitbucket", icon: "/icons/icon-bitbucket.svg" },
     { name: "Jira", icon: "/icons/icon-jira.svg" },

@@ -107,7 +107,9 @@ const config = {
         matrix: "matrix 2s ease-in-out infinite",
         blink: "blink 1s step-end infinite",
         float: "float 6s ease-in-out infinite",
-        "fade-in-up": "fade-in-up 0.8s ease-out forwards",
+        // `both` (not `forwards`): elements with a delay-* class must stay hidden
+        // during the delay, otherwise they flash in and then snap to opacity 0.
+        "fade-in-up": "fade-in-up 0.8s ease-out both",
       },
       backgroundImage: {
         // NOTE: the grid lives in the `.bg-grid` utility in src/index.css because it
